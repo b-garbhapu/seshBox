@@ -1,0 +1,9 @@
+# Build and installer output
+bin/
+obj/
+dist/
+
+# IDE and user-specific settings
+.vs/
+*.user
+*.suo

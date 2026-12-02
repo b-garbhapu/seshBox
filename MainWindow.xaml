@@ -1,0 +1,200 @@
+<Window x:Class="SeshBox.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="seshBox" Height="820" Width="1320"
+        MinHeight="480" MinWidth="720"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Icon="Assets/seshbox.ico"
+        Background="{StaticResource AppBackground}">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6"
+                      CornerRadius="0" GlassFrameThickness="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TopBarRow" Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar -->
+        <DockPanel Grid.Row="0" x:Name="TopBar" Background="{StaticResource RailBackground}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;"
+                        ToolTip="Minimize" Click="Minimize_Click"
+                        WindowChrome.IsHitTestVisibleInChrome="True"/>
+                <Button x:Name="MaxRestoreButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                        ToolTip="Maximize" Click="MaxRestore_Click"
+                        WindowChrome.IsHitTestVisibleInChrome="True"/>
+                <Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;"
+                        ToolTip="Close" Click="CloseWindow_Click"
+                        WindowChrome.IsHitTestVisibleInChrome="True"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="12,0,0,0">
+                <Image Source="/Assets/logo-256.png" Height="20" Width="20" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock VerticalAlignment="Center" Margin="8,0,0,0" FontSize="13" FontWeight="SemiBold"
+                           Text="seshBox" Foreground="#F2B63C"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="RailColumn" Width="84"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left rail -->
+            <DockPanel Grid.Column="0" Background="{StaticResource RailBackground}">
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource PlusButton}"
+                        Margin="0,8,0,14" HorizontalAlignment="Center"
+                        ToolTip="Add a service" Click="AddService_Click"/>
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="TileList" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource TileButton}" Click="Tile_Click"
+                                        ToolTip="{Binding Name}" HorizontalAlignment="Center">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Reload" Click="ReloadService_Click"/>
+                                            <MenuItem Header="Move up" Click="MoveUp_Click"/>
+                                            <MenuItem Header="Move down" Click="MoveDown_Click"/>
+                                            <Separator/>
+                                            <MenuItem Header="Remove" Click="RemoveService_Click"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <Border CornerRadius="14" Width="56" Height="56"
+                                            Background="{Binding TileBrush}"
+                                            BorderThickness="2.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="#F2F2F5"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" FontSize="16" FontWeight="Bold"
+                                                   Foreground="White" Visibility="{Binding LabelVisibility}"/>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Right pane: one WebView2 per service lives here -->
+            <Grid Grid.Column="1" x:Name="ContentHost">
+                <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Image Source="/Assets/logo-256.png" Width="110" Height="110" HorizontalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock FontSize="42" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,0"
+                               Text="seshBox" Foreground="#F2B63C"/>
+                    <TextBlock Text="Pick a service on the left to start a sesh."
+                               FontSize="16" Margin="0,10,0,0"
+                               Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Inline Add-services view (shown via the + button, no dialogs) -->
+                <Grid x:Name="AddPanel" Visibility="Collapsed" Background="{StaticResource AppBackground}">
+                    <Grid MaxWidth="860" Margin="48,36">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}"
+                                    Content="Done" VerticalAlignment="Top" Click="CloseAddPanel_Click"/>
+                            <StackPanel>
+                                <TextBlock Text="Add services" FontSize="26" FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="Click a service to add it to your rail."
+                                           Foreground="{StaticResource TextDim}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="CatalogGrid">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource TileButton}" Click="CatalogCard_Click"
+                                                ToolTip="{Binding Url}" Margin="0,0,14,14">
+                                            <Border CornerRadius="14" Width="152" Height="118">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#1E1E26"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#2A2A36"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <Border CornerRadius="12" Width="52" Height="52"
+                                                            Background="{Binding TileBrush}" HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" FontSize="15" FontWeight="Bold"
+                                                                   Foreground="White" Visibility="{Binding LabelVisibility}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" Margin="0,10,0,0" FontSize="13"
+                                                               HorizontalAlignment="Center"
+                                                               Foreground="{StaticResource TextPrimary}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="2" Background="#15151C" CornerRadius="14" Padding="18" Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Or add any site by URL" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name (optional)" FontSize="11"
+                                               Foreground="{StaticResource TextDim}" Margin="2,0,0,4"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="URL" FontSize="11"
+                                               Foreground="{StaticResource TextDim}" Margin="10,0,0,4"/>
+                                    <TextBox Grid.Row="1" Grid.Column="0" x:Name="CustomName"
+                                             Style="{StaticResource DarkTextBox}"/>
+                                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="CustomUrl"
+                                             Style="{StaticResource DarkTextBox}" Margin="10,0,0,0"
+                                             KeyDown="CustomUrl_KeyDown"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Add" Width="84" Margin="10,0,0,0"
+                                            Style="{StaticResource AccentButton}" Click="AddCustom_Click"/>
+                                </Grid>
+                                <TextBlock x:Name="CustomError" Foreground="#FF7A7A" FontSize="12"
+                                           Margin="2,8,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
